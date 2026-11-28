@@ -2,13 +2,47 @@ ASM = nasm
 SRC_DIR = src
 BUILD_DIR = build
 
+.PHONY: all floppy_image kernel bootloader clean always
+
+#
+# Floppy Disk
+#
+
+floppy_image: $(BUILD_DIR)/main_floppy.img
+
 # The default target that runs when you just type 'make'
 all: $(BUILD_DIR)/main_floppy.img
 
-$(BUILD_DIR)/main_floppy.img: $(BUILD_DIR)/main.bin
-	powershell -Command "Copy-Item '$(BUILD_DIR)/main.bin' -Destination '$(BUILD_DIR)/main_floppy.img'"
-	powershell -Command "$$f = [System.IO.File]::OpenWrite('$(BUILD_DIR)/main_floppy.img'); $$f.SetLength(1440KB); $$f.Close()"
+# using FAT12
+$(BUILD_DIR)/main_floppy.img: bootloader kernel
+		powershell -Command "[System.IO.File]::WriteAllBytes('$(BUILD_DIR)/main_floppy.img', [byte[]]::new(1474560))"
+	mkfs.fat -F 12 -n "NBOS" $(BUILD_DIR)/main_floppy.img
+	dd if=$(BUILD_DIR)/bootloader.bin of=$(BUILD_DIR)/main_floppy.img conv=notrunc
+	mcopy -i $(BUILD_DIR)/main_floppy.img $(BUILD_DIR)/kernel.bin "::kernel.bin"
+#
+# BOOTLOADER
+#
+bootloader: $(BUILD_DIR)/bootloader.bin
 
-# FIXED: Changed '$(SRC_DIR)/' to '$(SRC_DIR)/main.asm'
-$(BUILD_DIR)/main.bin: $(SRC_DIR)/main.asm
-	$(ASM) $(SRC_DIR)/main.asm -f bin -o $(BUILD_DIR)/main.bin
+$(BUILD_DIR)/bootloader.bin: always
+	$(ASM) $(SRC_DIR)/bootloader/boot.asm -f bin -o $(BUILD_DIR)/bootloader.bin
+
+#
+# KERNAL
+#
+kernel: $(BUILD_DIR)/kernel.bin
+
+$(BUILD_DIR)/kernel.bin: always
+	$(ASM) $(SRC_DIR)/kernel/main.asm -f bin -o $(BUILD_DIR)/kernel.bin
+
+#
+# Always
+#
+#always:
+#	if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+
+#
+# Clean
+#
+clean:
+	rm -rf $(BUILD_DIR)/*
