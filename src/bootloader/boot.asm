@@ -66,7 +66,7 @@ puts:
 
 
 main:
-
+    ; cld
     ; setting up all the data segments
     mov ax, 0 ; cant write to ds/es directly so set general purpose register to 0
     mov ds, ax ; now copy the 0 into ds
@@ -87,6 +87,7 @@ main:
     mov si, msg_hello
     call puts
 
+    cli
     hlt
 
 ; ERROR handling
@@ -182,11 +183,11 @@ disk_read:
 .done:
     popa
 
-    push di ; restore registers modified
-    push dx
-    push cx
-    push bx
-    push ax
+    pop di
+    pop dx
+    pop cx
+    pop bx
+    pop ax
     ret
 
 ; resets disk controller
