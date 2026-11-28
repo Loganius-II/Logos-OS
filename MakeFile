@@ -15,7 +15,7 @@ all: $(BUILD_DIR)/main_floppy.img
 
 # using FAT12
 $(BUILD_DIR)/main_floppy.img: bootloader kernel
-	dd if=/dev/zero of=$(BUILD_DIR)/main_floppy.img bs=512 count=2880
+		powershell -Command "[System.IO.File]::WriteAllBytes('$(BUILD_DIR)/main_floppy.img', [byte[]]::new(1474560))"
 	mkfs.fat -F 12 -n "NBOS" $(BUILD_DIR)/main_floppy.img
 	dd if=$(BUILD_DIR)/bootloader.bin of=$(BUILD_DIR)/main_floppy.img conv=notrunc
 	mcopy -i $(BUILD_DIR)/main_floppy.img $(BUILD_DIR)/kernel.bin "::kernel.bin"
@@ -38,8 +38,8 @@ $(BUILD_DIR)/kernel.bin: always
 #
 # Always
 #
-always:
-	mkdir -p $(BUILD_DIR)
+#always:
+#	if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
 
 #
 # Clean

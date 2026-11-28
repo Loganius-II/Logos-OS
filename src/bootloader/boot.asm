@@ -204,8 +204,7 @@ disk_reset:
 
 ; #############
 
-msg_hello: db 'Booting OS...', ENDL, 'Welcome to...', ENDL, ' _     ___   ____  ___  ____     ___  ____', ENDL, '| |   / _ \ / ___|/ _ \/ ___|   / _ \/ ___|', ENDL, '| |  | | | | |  _| | | \___ \  | | | \___ \
-', ENDL, '| |__| |_| | |_| | |_| |___) | | |_| |___) |', ENDL, '|_____\___/ \____|\___/|____/   \___/|____/ ', ENDL, ENDL, '@user/home/ ~~:> ' , 0
+msg_hello: db 'Booting OS...', ENDL, 'Welcome to...', ENDL, 0
 msg_read_failed: db '<Critical Error> Failed to read from disk', ENDL, 0
 
 times 510-($-$$) db 0
