@@ -1,8 +1,12 @@
 ASM = nasm
 SRC_DIR = src
 BUILD_DIR = build
+CC =gcc
+TOOLS_DIR=tools
 
-.PHONY: all floppy_image kernel bootloader clean always
+.PHONY: all floppy_image kernel bootloader clean always tools_fat
+
+all: floppy_image tools_fat
 
 #
 # Floppy Disk
@@ -36,10 +40,19 @@ $(BUILD_DIR)/kernel.bin: always
 	$(ASM) $(SRC_DIR)/kernel/main.asm -f bin -o $(BUILD_DIR)/kernel.bin
 
 #
-# Always
+# Tools
 #
-#always:
-#	if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+tools_fat: $(BUILD_DIR)/tools/fat
+$(BUILD_DIR)/tools/fat: always $(TOOLS_DIR)/fat/fat.c
+	mkdir -p $(BUILD_DIR)/tools
+	$(CC) -g -o $(BUILD_DIR)/tools/fat $(TOOLS_DIR)/fat/fat.c
+
+
+#
+# Always
+
+always:
+	mkdir -p $(BUILD_DIR)
 
 #
 # Clean

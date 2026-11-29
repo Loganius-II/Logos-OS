@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased] - YYYY-MM-DD
+
+FAT12 file system support
+
+### Added
+- make file builds tools dir
+- wrote fat12 algorithm in C (`tools/fat/`)
+
+### Changed
+- modify make file to revert back to linux commands because I am using msys to build it now
+
+### Fixed
+
+
 ## [0.1.3] - 2026-11-28
 
 Major bug fixes.
